@@ -1,0 +1,364 @@
+# BioDiversity Asset Registry (BDAR)
+
+## Overview
+The BioDiversity Asset Registry (BDAR) is a comprehensive smart contract platform built on the Stacks blockchain that enables the tokenization and management of genetic resources. This system provides a secure, transparent, and compliant framework for managing biological samples, research licensing, and benefit-sharing agreements.
+
+## Key Features
+###  Genetic Resource Tokenization
+- Tokenize biological genetic materials with detailed metadata
+- Track provenance and collection information
+- Generate unique genetic fingerprints for authenticity
+- Manage token supply and circulation
+
+###  Compliance Management
+- Automated compliance with Nagoya Protocol
+- Convention on Biological Diversity (CBD) tracking
+- Institutional ethics approval monitoring
+- Benefit-sharing agreement verification
+
+###  Research Licensing
+- Create customizable research access agreements
+- Set flexible royalty structures
+- Time-bound license management
+- License revocation capabilities
+
+###  Benefit-Sharing
+- Configure multiple beneficiaries
+- Allocate benefit percentages
+- Transparent royalty distribution
+- Support for indigenous and local communities
+
+###  Full Traceability
+- Complete transaction history
+- Ownership tracking
+- Compliance audit trails
+- Event logging for all operations
+
+## Contract Architecture
+### Core Components
+
+1. **Token Management**
+   - Token registration and minting
+   - Transfer operations
+   - Spending allowances (similar to ERC-20 approve/transferFrom)
+
+2. **Licensing System**
+   - Research license creation
+   - License activation/deactivation
+   - Expiration tracking
+
+3. **Compliance Tracking**
+   - Multi-protocol compliance verification
+   - Status updates and monitoring
+   - Grace period management
+
+4. **Benefit Distribution**
+   - Beneficiary registration
+   - Share allocation
+   - Royalty rate management
+
+## Technical Specifications
+
+### Constants
+
+| Constant | Value | Description |
+|----------|-------|-------------|
+| `max-royalty-basis-points` | 10000 | Maximum royalty rate (100%) |
+| `min-license-duration-blocks` | 144 | Minimum license duration (~1 day) |
+| `compliance-grace-period-blocks` | 1008 | Compliance grace period (~1 week) |
+
+### Error Codes
+
+| Code | Error | Description |
+|------|-------|-------------|
+| u100 | ERR-UNAUTHORIZED | Caller lacks required permissions |
+| u101 | ERR-INVALID-TOKEN-ID | Token ID does not exist |
+| u102 | ERR-INSUFFICIENT-BALANCE | Insufficient token balance |
+| u103 | ERR-INVALID-AMOUNT | Invalid transfer amount |
+| u104 | ERR-RESOURCE-ALREADY-EXISTS | Resource already registered |
+| u105 | ERR-TRANSFER-FAILED | Transfer operation failed |
+| u106 | ERR-INADEQUATE-FUNDS | Inadequate funds for operation |
+| u107 | ERR-INVALID-LICENSE-PARAMS | Invalid license parameters |
+| u108 | ERR-LICENSE-EXPIRED | License has expired |
+| u109 | ERR-COMPLIANCE-VIOLATION | Compliance requirements not met |
+| u110 | ERR-ADMIN-ONLY | Admin privileges required |
+| u111 | ERR-RESOURCE-NOT-FOUND | Resource not found |
+| u112 | ERR-INVALID-ROYALTY-RATE | Invalid royalty rate |
+| u113 | ERR-CONTRACT-PAUSED | Contract is currently paused |
+| u114 | ERR-INVALID-INPUT | Invalid input data |
+
+## Functions
+
+### Public Functions
+#### Token Management
+
+**`register-genetic-resource`**
+```clarity
+(register-genetic-resource 
+  (common-name (string-ascii 64))
+  (scientific-name (string-ascii 128))
+  (origin-country (string-ascii 32))
+  (collection-date uint)
+  (genetic-hash (buff 32))
+  (max-supply uint)
+  (license-type (string-ascii 32))
+  (license-duration uint)
+  (royalty-rate uint)
+  (metadata-uri (string-ascii 256))
+)
+```
+Register a new genetic resource and mint tokens.
+
+**`transfer-tokens`**
+```clarity
+(transfer-tokens 
+  (token-id uint) 
+  (amount uint) 
+  (sender principal) 
+  (recipient principal)
+)
+```
+Transfer tokens from sender to recipient.
+
+**`approve-spending`**
+```clarity
+(approve-spending 
+  (token-id uint) 
+  (spender principal) 
+  (amount uint)
+)
+```
+Approve a spender to transfer tokens on behalf of the owner.
+
+**`transfer-from`**
+```clarity
+(transfer-from 
+  (token-id uint) 
+  (amount uint) 
+  (owner principal) 
+  (recipient principal)
+)
+```
+Transfer tokens using an approved allowance.
+
+#### Licensing
+
+**`create-license`**
+```clarity
+(create-license 
+  (token-id uint)
+  (licensee principal)
+  (access-type (string-ascii 32))
+  (duration-blocks uint)
+  (terms (string-ascii 512))
+  (royalty-percentage uint)
+)
+```
+Create a research access license for a genetic resource.
+
+**`revoke-license`**
+```clarity
+(revoke-license (license-id uint))
+```
+Revoke an active research license.
+
+#### Compliance
+
+**`update-compliance`**
+```clarity
+(update-compliance 
+  (token-id uint)
+  (nagoya-compliant bool)
+  (cbd-compliant bool)
+  (ethics-approved bool)
+  (benefit-sharing-active bool)
+)
+```
+Update the compliance status of a genetic resource.
+
+**`set-benefit-recipient`**
+```clarity
+(set-benefit-recipient 
+  (token-id uint) 
+  (beneficiary principal) 
+  (share-percentage uint)
+)
+```
+Configure benefit-sharing recipients and their allocation.
+
+#### Administrative
+
+**`pause-contract`**
+```clarity
+(pause-contract)
+```
+Pause all contract operations (admin only).
+
+**`unpause-contract`**
+```clarity
+(unpause-contract)
+```
+Resume contract operations (admin only).
+
+**`set-global-compliance-enforcement`**
+```clarity
+(set-global-compliance-enforcement (enforce bool))
+```
+Enable or disable global compliance enforcement (admin only).
+
+### Read-Only Functions
+
+| Function | Returns | Description |
+|----------|---------|-------------|
+| `get-resource-details` | (optional resource-data) | Get full resource details |
+| `get-balance` | uint | Get token balance for an account |
+| `get-allowance` | uint | Get approved spending allowance |
+| `get-license-details` | (optional license-data) | Get license agreement details |
+| `get-compliance-record` | (optional compliance-data) | Get compliance status |
+| `get-benefit-share` | (optional benefit-data) | Get benefit-sharing allocation |
+| `get-next-token-id` | uint | Get next available token ID |
+| `get-total-supply` | uint | Get total tokenized resources |
+| `is-active` | bool | Check if contract is active |
+| `is-compliance-enforced` | bool | Check compliance enforcement status |
+| `is-license-valid` | bool | Check if license is currently valid |
+| `is-resource-compliant` | bool | Check resource compliance status |
+| `get-resource-summary` | (optional summary) | Get condensed resource summary |
+
+## Usage Examples
+
+### Registering a New Genetic Resource
+
+```clarity
+(contract-call? .bdar register-genetic-resource
+  "Amazonian Tree Frog"
+  "Dendrobates tinctorius"
+  "Brazil"
+  u1704067200
+  0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
+  u1000000
+  "research-only"
+  u4320
+  u500
+  "ipfs://QmXyZ123..."
+)
+```
+
+### Creating a Research License
+
+```clarity
+(contract-call? .bdar create-license
+  u1  ;; token-id
+  'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM  ;; licensee
+  "non-commercial"
+  u8640  ;; ~60 days
+  "Research use only for biodiversity studies. No commercial applications."
+  u1000  ;; 10% royalty
+)
+```
+
+### Updating Compliance Status
+
+```clarity
+(contract-call? .bdar update-compliance
+  u1  ;; token-id
+  true  ;; nagoya-compliant
+  true  ;; cbd-compliant
+  true  ;; ethics-approved
+  true  ;; benefit-sharing-active
+)
+```
+
+### Transferring Tokens
+
+```clarity
+(contract-call? .bdar transfer-tokens
+  u1  ;; token-id
+  u100  ;; amount
+  tx-sender  ;; sender
+  'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM  ;; recipient
+)
+```
+
+### Setting Benefit Recipients
+
+```clarity
+(contract-call? .bdar set-benefit-recipient
+  u1  ;; token-id
+  'ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM  ;; beneficiary
+  u3000  ;; 30% share
+)
+```
+
+## Security Features
+
+### Access Control
+- **Owner-only functions**: Resource custodians control their genetic resources
+- **Admin functions**: Contract owner can pause/unpause and manage global settings
+- **Authorization checks**: All operations verify caller permissions
+
+### Input Validation
+- String length validation
+- Numeric range checks
+- Principal address validation
+- Hash format verification
+- Timestamp reasonableness checks
+
+### Compliance Enforcement
+- Optional global compliance enforcement
+- Per-resource compliance tracking
+- Transfer restrictions for non-compliant resources
+- Grace period for compliance updates
+
+### Operational Safety
+- Contract pause mechanism
+- Balance verification before transfers
+- Allowance checks for delegated transfers
+- Supply tracking and validation
+
+## Events
+
+The contract emits events for all major operations:
+
+```clarity
+{
+  event: "resource-registered",
+  token-id: uint,
+  custodian: principal,
+  name: string
+}
+
+{
+  event: "tokens-transferred",
+  token-id: uint,
+  amount: uint,
+  from: principal,
+  to: principal
+}
+
+{
+  event: "license-created",
+  license-id: uint,
+  token-id: uint,
+  licensee: principal
+}
+
+{
+  event: "compliance-updated",
+  token-id: uint,
+  is-compliant: bool
+}
+```
+
+## Compliance Framework
+
+### Nagoya Protocol
+The contract supports tracking compliance with the Nagoya Protocol on Access to Genetic Resources and the Fair and Equitable Sharing of Benefits Arising from their Utilization.
+
+### Convention on Biological Diversity (CBD)
+Tracks compliance with CBD objectives for conservation, sustainable use, and benefit-sharing.
+
+### Institutional Ethics
+Monitors approval from relevant institutional review boards and ethics committees.
+
+### Benefit-Sharing Agreements
+Verifies active benefit-sharing arrangements with providers and indigenous communities.
